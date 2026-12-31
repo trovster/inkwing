@@ -6,6 +6,7 @@ import { Obstacles } from './obstacles'
 import { createWorld } from './world'
 import { aircraft } from './plane'
 import { el, hud, paper } from './hud'
+import { savePhoto } from './photo'
 import { bindView } from './view'
 
 if ((navigator as Navigator & { standalone?: boolean }).standalone) {
@@ -124,7 +125,9 @@ function panel(mode: string) {
     ? (touch
         ? '<div>Stick <b>Roll & pitch</b></div><div>Yaw ‹ / › <b>Rudder</b></div><div>Flaps <b>0° / 15° / 30°</b></div><div>+ / − <b>Throttle</b></div><div>‹ / › <b>Airfield</b></div>'
         : '<div>W / S <b>Throttle</b></div><div>← / → or A / D <b>Roll</b></div><div>Q / E <b>Rudder</b></div><div>F <b>Flaps 0° / 15° / 30°</b></div><div>↑ / ↓ <b>Climb / dive</b></div><div>Tab <b>Change airfield</b></div><div>Esc / R <b>Pause / reset</b></div>') +
-      '<p>Bank and pull up to turn tighter. Use rudder for small corrections. Drag to look around. Press Recenter to return behind the plane. Press ' +
+      '<p>Bank and pull up to turn tighter. Use rudder for small corrections. Drag to look around. Press Recenter to return behind the plane. ' +
+      (touch ? 'Tap the camera' : 'Press C') +
+      ' to take a photo. Press ' +
       (touch ? 'Land' : 'Space') +
       ' when prompted, or land manually at 55–95 knots. If you stall, add power and lower the nose.</p>'
     : ''
@@ -161,6 +164,7 @@ addEventListener('keydown', (e) => {
   audioStart()
   if (e.code === 'Tab') flight.cycle(e.shiftKey ? -1 : 1)
   if (e.key === '?') panel('help')
+  if (e.code === 'KeyC') el('photo').click()
   if (e.code === 'KeyM') sound()
   if (e.code === 'KeyF') flight.cycleFlaps()
   if (e.code === 'Space') flight.toggleLanding()
@@ -188,6 +192,17 @@ function run() {
   for (const part of shade.children) (part as T.Mesh).material = shade.material
   scene.add(shade)
   const draw = sketch(renderer, scene)
+  const photo = el('photo') as HTMLButtonElement
+  photo.onclick = async () => {
+    // WebGL can discard the displayed buffer. Redraw without advancing the flight.
+    draw(camera)
+    photo.disabled = true
+    try {
+      await savePhoto(canvas, Number(el('mist').style.opacity))
+    } finally {
+      photo.disabled = false
+    }
+  }
   function resize() {
     const w = canvas.clientWidth,
       h = canvas.clientHeight
