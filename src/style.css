@@ -1,0 +1,565 @@
+@import '@fontsource/barlow-condensed/latin-700.css';
+@import '@fontsource/share-tech-mono/latin-400.css';
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: none;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  color: #141414;
+  font:
+    700 18px 'Barlow Condensed',
+    sans-serif;
+}
+#app {
+  position: fixed;
+  inset: 0;
+  --pad: clamp(16px, 2.5vw, 48px);
+  --top: calc(var(--pad) + env(safe-area-inset-top));
+  --bottom: calc(var(--pad) + env(safe-area-inset-bottom));
+  --left: calc(var(--pad) + env(safe-area-inset-left));
+  --right: calc(var(--pad) + env(safe-area-inset-right));
+}
+.standalone #app {
+  position: absolute;
+  height: var(--app-h, 100%);
+}
+#view,
+#mist,
+#hud,
+#overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#mist {
+  pointer-events: none;
+  background: white;
+  opacity: 0;
+}
+#hud {
+  pointer-events: none;
+}
+button {
+  pointer-events: auto;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+  background: none;
+  border: none;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  min-width: 44px;
+}
+button:active {
+  transform: scale(0.95);
+}
+#logo,
+#tools,
+nav,
+#instruments,
+#callout,
+#marker,
+#stick,
+#power {
+  position: absolute;
+}
+#logo {
+  width: clamp(148px, 15vw, 260px);
+  left: var(--left);
+  top: var(--top);
+  transform: rotate(-3deg);
+}
+#tools {
+  display: flex;
+  gap: 12px;
+  right: var(--right);
+  top: var(--top);
+}
+#tools button,
+#power button {
+  border: 2px solid;
+  border-radius: 48% 53% 49% 54%;
+  background: #ffffffac;
+  box-shadow: 1px 1px #141414;
+  font-size: 27px;
+}
+#tools svg {
+  width: 24px;
+  stroke: currentColor;
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+[aria-pressed='true'] .off,
+[aria-pressed='false'] .on {
+  display: none;
+}
+@media (hover: hover) {
+  #tools button:hover,
+  #power button:hover {
+    background: #161616;
+    color: white;
+    border-color: #161616;
+  }
+  #route button:hover {
+    font-size: 38px;
+  }
+}
+nav {
+  top: calc(env(safe-area-inset-top) + 15px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(42vw, 510px);
+  text-align: center;
+  filter: drop-shadow(0 1px 1px white);
+}
+#compass {
+  width: 100%;
+  display: block;
+  mask-image: linear-gradient(90deg, transparent, #000 12% 88%, transparent);
+}
+#route {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: -6px;
+  text-transform: uppercase;
+  font-size: clamp(16px, 1.42vw, 23px);
+  letter-spacing: 0.055em;
+  white-space: nowrap;
+}
+#route button {
+  font: 30px/1 Arial;
+}
+#distance {
+  border-left: 1.5px solid #333;
+  padding-left: 0.65em;
+  margin-left: 0.65em;
+  font:
+    400 0.86em 'Share Tech Mono',
+    monospace;
+  letter-spacing: -0.04em;
+}
+#marker {
+  width: 36px;
+  transform: translate(-50%, -100%);
+  filter: drop-shadow(0 1px white);
+}
+#marker svg {
+  display: block;
+}
+#marker:after {
+  content: '';
+  display: block;
+  height: 26px;
+  margin: auto;
+  border-left: 1px dashed;
+  width: 0;
+}
+#app {
+  --size: clamp(100px, min(10.5vw, 18vh), 184px);
+  --gap: clamp(4px, 0.7vw, 12px);
+}
+#instruments {
+  bottom: var(--bottom);
+  left: var(--left);
+  display: flex;
+  gap: var(--gap);
+  align-items: center;
+  filter: drop-shadow(1px 2px 0 #0004);
+}
+.dial {
+  width: var(--size);
+}
+#callout {
+  bottom: calc(var(--bottom) + 1.5%);
+  right: var(--right);
+  text-align: center;
+  white-space: nowrap;
+}
+#flaps {
+  position: absolute;
+  bottom: calc(var(--bottom) + var(--size) / 2 - 22px);
+  left: calc(var(--left) + (var(--size) + var(--gap)) * 3 + 0.5vw);
+  padding: 0 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: #fafafaec;
+  border: 2px solid #161616;
+  box-shadow: 1px 2px #161616;
+  border-radius: 6% 4% 7% 3%;
+  transform: rotate(-2deg);
+}
+#flaps.deployed {
+  background: var(--brush) center/100% 100%;
+  color: white;
+  box-shadow: none;
+  border-color: transparent;
+}
+#flaps:disabled {
+  opacity: 0.88;
+}
+#pedals {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  left: calc(var(--left) + 50% - 65px);
+  bottom: var(--bottom);
+  font-size: 14px;
+  text-transform: uppercase;
+  text-shadow: 0 0 6px white;
+}
+#pedals button {
+  border-radius: 50%;
+  font: 34px/1 Arial;
+  border: 2px solid #141414;
+  background: #fffd;
+  box-shadow: 1px 1px #141414;
+}
+#pedals button:active {
+  background: #111;
+  color: white;
+}
+#place {
+  font-size: 17px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin: 0 auto 7px;
+  text-shadow:
+    0 0 4px white,
+    0 0 8px white;
+}
+#action,
+#resume {
+  position: relative;
+  font-size: clamp(20px, 1.8vw, 30px);
+  letter-spacing: 0.045em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.33em;
+  min-width: 11em;
+  height: 2.6em;
+  padding: 0 1.45em 0.1em;
+  color: white;
+  text-transform: uppercase;
+  isolation: isolate;
+  margin: auto;
+}
+#action:before,
+#resume:before {
+  position: absolute;
+  content: '';
+  inset: 0;
+  background: var(--brush) center / 100% 100% no-repeat;
+  z-index: -1;
+}
+#action:empty,
+#action[hidden],
+[hidden],
+#touch {
+  display: none !important;
+}
+kbd {
+  display: inline-block;
+  line-height: 1.16;
+  padding: 0.05em 0.3em;
+  border: 1.6px solid;
+  border-radius: 4px;
+  box-shadow: 0 1px;
+  font: inherit;
+}
+#overlay {
+  display: grid;
+  place-items: center;
+  background: #ededed99;
+  backdrop-filter: blur(5px);
+}
+article {
+  text-align: center;
+  padding: 28px clamp(24px, 4vw, 48px);
+  background: #fafafa;
+  border: 2px solid;
+  box-shadow: 4px 5px;
+  width: min(90vw, 430px);
+  max-height: 92%;
+  overflow: auto;
+  touch-action: pan-y;
+}
+h1 {
+  text-transform: uppercase;
+  font-size: 40px;
+  line-height: 1;
+  margin: 0;
+}
+p,
+#instructions {
+  font:
+    16px/1.4 'Share Tech Mono',
+    monospace;
+}
+#instructions {
+  text-align: left;
+}
+#instructions div {
+  display: flex;
+  justify-content: space-between;
+  margin: 0.42em 0;
+  border-bottom: 1px dashed #aaa;
+}
+#instructions p {
+  text-align: center;
+}
+#restart {
+  margin: 8px auto 0;
+  text-decoration: underline;
+}
+.touch:is([data-phase='flight'], [data-phase='climb']) #touch {
+  display: block !important;
+}
+#stick {
+  pointer-events: auto;
+  left: var(--left);
+  bottom: var(--bottom);
+  width: 128px;
+  height: 128px;
+  border-radius: 50%;
+  border: 2px solid;
+  background: #fff7;
+  display: grid;
+  place-items: center;
+}
+#stick i {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: #151515;
+}
+#power {
+  right: var(--right);
+  bottom: var(--bottom);
+  display: grid;
+  gap: 10px;
+}
+#power button {
+  width: 56px;
+  height: 56px;
+  font-size: 34px;
+}
+#app.touch:is([data-phase='flight'], [data-phase='climb']) {
+  --size: clamp(78px, 9.2vw, 122px);
+}
+.touch:is([data-phase='flight'], [data-phase='climb']) #instruments {
+  left: 50%;
+  transform: translateX(-50%);
+}
+.touch:is([data-phase='flight'], [data-phase='climb']) #pedals {
+  left: auto;
+  right: calc(var(--right) + 75px);
+}
+.touch:is([data-phase='flight'], [data-phase='climb']) #flaps {
+  left: auto;
+  right: calc(var(--right) + 90px);
+  bottom: calc(var(--bottom) + 71px);
+}
+.touch:is([data-phase='flight'], [data-phase='climb']) #callout {
+  bottom: calc(var(--bottom) + var(--size) + 9px);
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+}
+@media (max-width: 760px) {
+  #logo {
+    width: 120px;
+  }
+  #tools {
+    gap: 6px;
+  }
+  nav {
+    top: calc(68px + env(safe-area-inset-top));
+    width: min(85vw, 400px);
+  }
+  #place {
+    font-size: 15px;
+  }
+  #marker {
+    width: 28px;
+  }
+}
+@media (max-width: 760px) and (min-height: 521px) {
+  #app {
+    --size: min(25vw, 110px);
+  }
+  #instruments {
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  #callout {
+    bottom: calc(var(--bottom) + var(--size) + 10px);
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+  }
+  #flaps {
+    left: var(--left);
+    bottom: auto;
+    top: calc(var(--top) + 145px);
+    font-size: 15px;
+  }
+}
+@media (max-width: 840px) and (min-height: 521px) {
+  #app.touch:is([data-phase='flight'], [data-phase='climb']) {
+    --size: min(21vw, 98px);
+  }
+  .touch:is([data-phase='flight'], [data-phase='climb']) #instruments {
+    bottom: calc(var(--bottom) + 128px);
+  }
+  .touch:is([data-phase='flight'], [data-phase='climb']) #stick {
+    width: min(30vw, 120px);
+    height: min(30vw, 120px);
+  }
+  .touch:is([data-phase='flight'], [data-phase='climb']) #pedals {
+    left: 56%;
+    right: auto;
+    transform: translateX(-50%);
+    gap: 1px;
+  }
+  .touch:is([data-phase='flight'], [data-phase='climb']) #flaps {
+    bottom: calc(var(--bottom) + 62px);
+    left: 56%;
+    right: auto;
+    top: auto;
+    transform: translateX(-50%) rotate(-2deg);
+  }
+  .touch:is([data-phase='flight'], [data-phase='climb']) #callout {
+    bottom: auto;
+    top: calc(var(--top) + 142px);
+  }
+  .touch #action {
+    font-size: 17px;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  #app {
+    --pad: 10px;
+    --size: min(10vw, 19vh);
+  }
+  nav {
+    top: calc(env(safe-area-inset-top) + 2px);
+    width: 36vw;
+  }
+  #route {
+    margin-top: -11px;
+    font-size: 14px;
+  }
+  #logo {
+    width: 120px;
+  }
+  #tools {
+    gap: 4px;
+  }
+  #callout {
+    bottom: var(--bottom);
+  }
+  #place {
+    font-size: 14px;
+    margin-bottom: 0;
+  }
+  #action {
+    font-size: 17px;
+  }
+  #marker {
+    width: 24px;
+  }
+  #marker:after {
+    height: 12px;
+  }
+  #app.touch:is([data-phase='flight'], [data-phase='climb']) {
+    --size: min(9vw, 17vh);
+  }
+  #stick {
+    width: 102px;
+    height: 102px;
+  }
+  .touch:is([data-phase='flight'], [data-phase='climb']) #instruments {
+    left: 45%;
+  }
+  .touch:is([data-phase='flight'], [data-phase='climb']) #pedals {
+    right: calc(var(--right) + 60px);
+  }
+  .touch:is([data-phase='flight'], [data-phase='climb']) #flaps {
+    right: calc(var(--right) + 75px);
+  }
+  .touch:is([data-phase='flight'], [data-phase='climb']) #callout {
+    left: auto;
+    right: var(--right);
+    transform: none;
+    bottom: calc(var(--bottom) + 132px);
+  }
+  article {
+    padding: 12px 26px;
+    width: min(85vw, 590px);
+  }
+  #instructions {
+    columns: 2;
+    font-size: 14px;
+  }
+  #instructions p {
+    font-size: 14px;
+    margin: 0;
+  }
+  h1 {
+    font-size: 28px;
+  }
+}
+@media (max-width: 680px) and (orientation: landscape) {
+  #pedals span {
+    display: none;
+  }
+  #tools {
+    gap: 0;
+  }
+  #logo {
+    width: 98px;
+  }
+  #app {
+    --size: 9vw;
+  }
+  #flaps {
+    padding: 0 5px;
+    font-size: 15px;
+  }
+}
+button:disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+#view {
+  cursor: grab;
+}
+#view:active {
+  cursor: grabbing;
+}
+#place.warning {
+  color: white;
+  background: #161616;
+  padding: 0.45em 0.85em;
+  text-shadow: none;
+  transform: rotate(-2deg);
+  box-shadow: 2px 2px white;
+}
