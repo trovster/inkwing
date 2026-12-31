@@ -6,6 +6,7 @@ import { Obstacles } from './obstacles'
 import { createWorld } from './world'
 import { aircraft } from './plane'
 import { el, hud, paper } from './hud'
+import { bindView } from './view'
 
 if ((navigator as Navigator & { standalone?: boolean }).standalone) {
   const root = document.documentElement
@@ -25,19 +26,7 @@ const app = el('app'),
 let touch = matchMedia('(pointer:coarse)').matches || new URLSearchParams(location.search).has('touch')
 app.classList.toggle('touch', touch)
 const flight = new Flight()
-let look = 0,
-  dragStart = 0
-canvas.onpointerdown = (e) => {
-  if (e.button !== 0) return
-  canvas.setPointerCapture(e.pointerId)
-  dragStart = e.clientX - (look * canvas.clientWidth) / (Math.PI * 2)
-}
-canvas.onpointermove = (e) => {
-  if (canvas.hasPointerCapture(e.pointerId)) look = ((e.clientX - dragStart) * Math.PI * 2) / canvas.clientWidth
-}
-canvas.onlostpointercapture = () => {
-  look = 0
-}
+const viewControl = bindView(canvas, el('recenter'))
 const keys = new Set<string>()
 let stickX = 0,
   stickY = 0,
@@ -135,7 +124,7 @@ function panel(mode: string) {
     ? (touch
         ? '<div>Stick <b>Roll & pitch</b></div><div>Yaw ‹ / › <b>Rudder</b></div><div>Flaps <b>0° / 15° / 30°</b></div><div>+ / − <b>Throttle</b></div><div>‹ / › <b>Airfield</b></div>'
         : '<div>W / S <b>Throttle</b></div><div>← / → or A / D <b>Roll</b></div><div>Q / E <b>Rudder</b></div><div>F <b>Flaps 0° / 15° / 30°</b></div><div>↑ / ↓ <b>Climb / dive</b></div><div>Tab <b>Change airfield</b></div><div>Esc / R <b>Pause / reset</b></div>') +
-      '<p>Bank and pull up to turn tighter. Use rudder for small corrections. Drag the view to look around. Press ' +
+      '<p>Bank and pull up to turn tighter. Use rudder for small corrections. Drag to look around. Press Recenter to return behind the plane. Press ' +
       (touch ? 'Land' : 'Space') +
       ' when prompted, or land manually at 55–95 knots. If you stall, add power and lower the nose.</p>'
     : ''
@@ -147,6 +136,7 @@ el('pause').onclick = () => panel('pause')
 el('help').onclick = () => panel('help')
 function reset() {
   flight.reset()
+  viewControl.recenter()
   panel('')
 }
 el('restart').onclick = reset
@@ -187,7 +177,7 @@ const key = (k: string) => Number(keys.has(k))
 function run() {
   paper()
   const renderer = new T.WebGLRenderer({ canvas, antialias: false, alpha: false })
-  const camera = new T.PerspectiveCamera(43, 1, 0.56, 14000)
+  const camera = new T.PerspectiveCamera(43, 1, 2, 14000)
   const scene = new T.Scene(),
     { body, prop, animate } = aircraft()
   flight.obstacles = new Obstacles()
@@ -260,10 +250,13 @@ function run() {
     const span = clamp(0.99 - a * 0.245, 0.49, 0.86)
     const radius = 6.35 / (halfWidth * span) + air * 4.2
     const tangent = halfWidth / a
+    // Keep nearby scenery on takeoff, then improve depth precision for closely spaced fields and roads.
+    camera.near = 2 + 4 * air
     camera.fov = (2 * Math.atan(tangent) * 180) / Math.PI
     camera.updateProjectionMatrix()
     const slope = (0.247 + air * 0.108) * tangent * 2 - f.pitch * 0.35
     const orbit = 0.138 * (1 - clamp(f.speed / 23, 0, 1)) * Math.min(1, a)
+    const look = viewControl.angle
     const view = f.heading - orbit + look
     camera.position.set(f.x - radius * Math.sin(view), f.height + 1.56 + slope * radius, f.z + radius * Math.cos(view))
     camera.rotation.set(-Math.atan((0.157 + air * 0.104) * tangent * 2) + f.pitch * 0.36, -view, -f.bank * 0.14, 'YXZ')

@@ -293,7 +293,8 @@ export function createWorld(scene: T.Scene, plane: T.Mesh, solids: Obstacles) {
   for (let i = 0; i < 3; i++) {
     const fir = new T.InstancedMesh(
       new T.PlaneGeometry(0.52, 1),
-      new T.MeshBasicMaterial({ map: pine(i + 7), alphaTest: 0.45, side: T.DoubleSide }),
+      // Use the sketch target's MSAA samples for fine branches as they recede.
+      new T.MeshBasicMaterial({ map: pine(i + 7), alphaToCoverage: true, side: T.DoubleSide }),
       Math.ceil(trees.length / 3) * 2,
     )
     let index = 0

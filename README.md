@@ -18,7 +18,8 @@ Fly from Alder Field to Highvale Airport and the woodland strip at Pine Hollow. 
 | Rudder | Q and E | Yaw pedals |
 | Flaps | F cycles 0°, 15° and 30° | Tap Flaps |
 | Climb or dive | Up and down arrows | Drag the stick vertically |
-| Look around | Drag the view | Swipe and hold outside the stick |
+| Look around | Drag the view and release | Swipe outside the controls |
+| Return behind the plane | Click Recenter | Tap Recenter |
 | Select airfield | Tab or Shift + Tab | Tap the destination arrows |
 | Engage or cancel a landing | Space when prompted | Tap the landing button |
 | Pause or restart | Esc or R | Pause menu |

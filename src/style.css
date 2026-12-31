@@ -191,10 +191,9 @@ nav {
   text-align: center;
   white-space: nowrap;
 }
+#recenter,
 #flaps {
   position: absolute;
-  bottom: calc(var(--bottom) + var(--size) / 2 - 22px);
-  left: calc(var(--left) + (var(--size) + var(--gap)) * 3 + 0.5vw);
   padding: 0 12px;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -203,6 +202,14 @@ nav {
   box-shadow: 1px 2px #161616;
   border-radius: 6% 4% 7% 3%;
   transform: rotate(-2deg);
+}
+#recenter {
+  top: calc(var(--top) + 56px);
+  right: var(--right);
+}
+#flaps {
+  bottom: calc(var(--bottom) + var(--size) / 2 - 22px);
+  left: calc(var(--left) + (var(--size) + var(--gap)) * 3 + 0.5vw);
 }
 #flaps.deployed {
   background: var(--brush) center/100% 100%;
@@ -415,11 +422,17 @@ p,
     right: auto;
     transform: translateX(-50%);
   }
+  #recenter,
+  #flaps {
+    top: calc(var(--top) + 145px);
+    font-size: 15px;
+  }
   #flaps {
     left: var(--left);
     bottom: auto;
-    top: calc(var(--top) + 145px);
-    font-size: 15px;
+  }
+  .touch[data-phase='flight']:has(#action:not(:empty), #place:not(:empty)) #recenter {
+    top: calc(var(--top) + 198px);
   }
 }
 @media (max-width: 840px) and (min-height: 521px) {
